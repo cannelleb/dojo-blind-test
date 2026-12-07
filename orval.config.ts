@@ -3,7 +3,7 @@ module.exports = {
       output: {
         mode: 'tags-split',
         target: 'src/lib/spotify/api',
-        schemas: 'src/lib/spotify/model',
+        schemas: 'src/lib/spotify/orval-model',
         client: 'swr',
         mock: false,
         baseUrl: 'https://api.spotify.com/v1',

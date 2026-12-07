@@ -3,9 +3,10 @@ import './App.css';
 import { useQuery } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import swal from 'sweetalert';
+import { getUsersSavedTracks } from './lib/spotify/api/tracks/tracks';
 
 // Token Spotify temporaire
-const apiToken: string = 'update-me';
+const apiToken: string = '';
 
 type SpotifyTrack = {
   id: string;
@@ -31,11 +32,10 @@ const fetchTracks = async (): Promise<SpotifyTrack[]> => {
       'Aucun token Spotify : ajoute VITE_SPOTIFY_TOKEN dans .env.local puis relance `npm run dev`.',
     );
   }
-  const response = await fetch(
-    'https://api.spotify.com/v1/me/tracks?limit=50',
-    {
-      headers: { Authorization: 'Bearer ' + apiToken },
-    },
+  // Client généré par Orval à partir de la spécification OpenAPI
+  const response = await getUsersSavedTracks(
+    { limit: 50 },
+    { headers: { Authorization: 'Bearer ' + apiToken } },
   );
 
   if (response.status === 401) {
@@ -43,12 +43,11 @@ const fetchTracks = async (): Promise<SpotifyTrack[]> => {
       'Token Spotify expiré ou invalide : génères-en un nouveau.',
     );
   }
-  if (!response.ok) {
+  if (response.status !== 200) {
     throw new Error(`Fetching tracks failed with status ${response.status}`);
   }
-  const data = (await response.json()) as { items: SavedTrack[] };
 
-  return data.items
+  return (response.data.items as SavedTrack[])
     .map(item => item.track)
     .filter((track): track is SpotifyTrack => Boolean(track?.id));
 };
